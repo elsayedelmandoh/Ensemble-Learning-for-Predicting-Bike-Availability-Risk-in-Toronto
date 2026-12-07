@@ -1,0 +1,40 @@
+# Ensemble-Learning-for-Predicting-Bike-Availability-Risk-in-Toronto
+
+Predicting, one hour ahead, whether a Toronto bike-share station will be usable: available, at risk, or empty.
+
+The problem is the last step of a ride. A rider checks the app, walks to a dock, and finds it full or empty. Most published work optimises rebalancing trucks for the operator; this project looks at the individual rider instead and turns station state into a three-class classification problem.
+
+## Data
+
+Two sources, joined on the hour, for July to September 2024:
+
+- Toronto Bike Share ridership trip records, read as `Bike_Share_ridership/07-2024.csv` through `09-2024.csv`
+- Environment Canada hourly weather, read as `hourly_P1H/07-2024.csv` through `09-2024.csv`
+
+## Pipeline in `main.ipynb`
+
+1. Load the six CSVs and concatenate ridership and weather separately.
+2. Drop trips under 60 seconds so the model learns from real rides.
+3. Floor start and end times to the hour.
+4. Aggregate per station and hour into `Outflow` (trips starting there) and `Inflow` (trips ending there), then `Net_Flow`.
+5. Classify each station-hour into the availability risk classes.
+6. Shift `Net_Flow` by one hour per station to get `Previous_Hour_Flow`.
+7. Merge the weather columns `Temp (°C)`, `Precip. Amount (mm)` and `Wind Spd (km/h)`.
+8. Add `Hour_of_Day`, `Day_of_Week` and `Is_Weekend`, then label-encode the target.
+
+Feature set used by the notebook:
+
+```
+Previous_Hour_Flow, Temp (°C), Precip. Amount (mm), Wind Spd (km/h),
+Hour_of_Day, Day_of_Week, Is_Weekend
+```
+
+## State of the notebook
+
+The notebook is the proposal plus data preparation. It builds the merged feature table and encodes the target class; the ensemble models named in the proposal (section 4, intended experiments) are not trained in it yet. The data paths point at a mounted Google Drive folder, so it runs in Colab or with the folder placed at the same path.
+
+`Project_proposal_group27.pdf` is the written proposal the notebook follows.
+
+---
+
+Elsayed Elmandoh - NLP/LLM Engineer - [elsayedelmandoh.github.io](https://elsayedelmandoh.github.io/)
